@@ -41,3 +41,4 @@ opt.conceallevel = 1
 opt.spell = true
 opt.spelllang = "en_us"
 opt.spellfile = spelling.spellfile
+vim.opt.cursorline = true

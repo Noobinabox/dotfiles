@@ -15,7 +15,7 @@ Lua-based Neovim configuration using `lazy.nvim`. The entrypoint is `init.lua`, 
 - `scripts/test-notebook.lua`: notebook round-trip regression test.
 - `.clang-format`: C/C++ formatting standard.
 - `.prettierrc.json`: Prettier formatting standard.
-- `.eslintrc.json`: JavaScript/TypeScript fix rules used before Prettier.
+- `.eslintrc.json`: legacy ESLint rules; not used by `<leader>cf`.
 - `.csharpierrc.json`: CSharpier formatting standard.
 - `lazy-lock.json`: plugin lockfile.
 
@@ -47,10 +47,10 @@ nvim --headless "+Lazy! sync" +qa
 | C++          | `clang-format`                  | `.clang-format`                      |
 | CMake        | `cmake-format`                  | Mason binary                         |
 | C#           | `csharpier`                     | `.csharpierrc.json`                  |
-| JavaScript   | ESLint curly fix, then Prettier | `.eslintrc.json`, `.prettierrc.json` |
-| JSX          | ESLint curly fix, then Prettier | `.eslintrc.json`, `.prettierrc.json` |
-| TypeScript   | ESLint curly fix, then Prettier | `.eslintrc.json`, `.prettierrc.json` |
-| TSX          | ESLint curly fix, then Prettier | `.eslintrc.json`, `.prettierrc.json` |
+| JavaScript   | Prettier                        | `.prettierrc.json`                   |
+| JSX          | Prettier                        | `.prettierrc.json`                   |
+| TypeScript   | Prettier                        | `.prettierrc.json`                   |
+| TSX          | Prettier                        | `.prettierrc.json`                   |
 | JSON         | Prettier                        | `.prettierrc.json`                   |
 | Markdown/MDX | Prettier                        | `.prettierrc.json`                   |
 
@@ -59,7 +59,9 @@ Shared formatter choices:
 - Print width is `120` for Clang, Prettier, and CSharpier.
 - Indentation is spaces, width `4`.
 - C/C++ `InsertBraces: true` adds braces to braceless control statements when safe.
-- JavaScript/TypeScript ESLint uses `curly: all` and inserts a blank line after block-like statements.
+- JavaScript/TypeScript formatting uses the Mason-installed Prettier binary and the shared `.prettierrc.json`; no global ESLint installation is required.
+- `<leader>cf` does not apply ESLint fixes or insert braces. Run the project's lint command separately for its lint rules.
+- After updating this configuration, restart Neovim. If Prettier is missing, install it with `:MasonInstall prettier`.
 
 ## Core Keymaps
 

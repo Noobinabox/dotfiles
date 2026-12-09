@@ -421,6 +421,7 @@ Configured LSP servers include:
 - `marksman`
 - `omnisharp`
 - `pyright`
+- `rust_analyzer`
 - `tintin_lsp`
 - `ts_ls`
 
@@ -443,6 +444,16 @@ Pyright path settings separately.
 `ts_ls` starts `tsserver` with a 6144 MB Node heap so large TypeScript projects,
 including Pulumi infrastructure repos, are less likely to hit the default V8
 heap limit while loading references and type information.
+
+`rust_analyzer` is installed through Mason and enabled for Rust buffers. It
+provides hover documentation (`K`), go to definition (`gd`), and diagnostics.
+Restart Neovim after changing the configured server list, then open a Rust file
+inside a Cargo project and wait for workspace loading. If installation is still
+pending, use `:MasonInstall rust-analyzer` and reopen the file. `:LspInfo` should
+show `rust_analyzer` attached. The Rust toolchain and Cargo must be available
+on PATH; the rustup `rust-analyzer` shim alone does not confirm it is installed.
+Run the focused check from this config directory with
+`nvim --headless -n -u NONE -i NONE -l scripts/test-rust-lsp.lua`.
 
 `tintin_lsp` is a local Node.js stdio language server for TinTin++ scripts. It
 is packaged in `tintin-lsp/`, exposed locally through

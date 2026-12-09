@@ -74,6 +74,7 @@ local mason_servers = {
   marksman = {},
   omnisharp = {},
   pyright = {},
+  rust_analyzer = {},
   ts_ls = {
     init_options = {
       maxTsServerMemory = 6144,

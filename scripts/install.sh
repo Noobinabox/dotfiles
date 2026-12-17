@@ -10,7 +10,7 @@ source "$repo_root/scripts/lib/gum.sh"
 if [[ "$#" -gt 0 ]]; then
 	packages=("$@")
 else
-		packages=(shell npm git nvim doom tmux tools w3m systemd)
+	packages=(shell npm git nvim doom tmux tools w3m systemd)
 fi
 
 cd "$repo_root"
@@ -90,6 +90,7 @@ backup_path .config/harper-ls/dictionary.txt
 backup_path .config/gh/config.yml
 backup_path .local/bin/lynx
 if package_selected tools; then
+	backup_path .visidatarc
 	# The client rejects runtime file symlinks and replaces snapshots atomically.
 	# Let Stow fold the directory, keeping the files within it regular.
 	if [[ -L "$target/.config/mud-client" ]] && ! path_is_inside_repo "$target/.config/mud-client"; then

@@ -314,7 +314,7 @@ if [[ -n "$bat_command" ]]; then
 	BAT_CONFIG_DIR="$repo_root/tools/.config/bat" "$bat_command" cache --build >/dev/null
 	dotfiles_info "rebuilt bat syntax theme cache"
 fi
-dotfiles_info "restart Spotify Player, bpytop, htop, and editors; reload zsh with exec zsh -l"
+dotfiles_info "restart VisiData, Spotify Player, bpytop, htop, and editors; reload zsh with exec zsh -l"
 
 if tmux info >/dev/null 2>&1 && [[ -r "$HOME/.config/theme-pack/tmux/current.conf" ]]; then
 	tmux source-file "$HOME/.config/tmux/tmux.conf"

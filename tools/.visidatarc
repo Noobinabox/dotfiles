@@ -1,0 +1,14 @@
+# Keep personal settings below this loader so they survive theme changes.
+def _load_dotfiles_colors():
+    import json
+    from pathlib import Path
+
+    palette = Path.home() / ".config/theme-pack/visidata/current.json"
+    if palette.is_file():
+        for name, value in json.loads(palette.read_text(encoding="utf-8")).items():
+            if name.startswith("color_") and isinstance(value, str):
+                setattr(options, name, value)
+
+
+_load_dotfiles_colors()
+del _load_dotfiles_colors

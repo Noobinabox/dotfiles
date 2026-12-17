@@ -32,6 +32,7 @@ shell/.zshrc                   ~/.zshrc
 nvim/.config/nvim/init.lua     ~/.config/nvim/init.lua
 tmux/.config/tmux/tmux.conf    ~/.config/tmux/tmux.conf
 tools/.config/yazi             ~/.config/yazi
+tools/.visidatarc              ~/.visidatarc
 tools/.config/spotify-player   ~/.config/spotify-player
 tools/.config/mud-client       ~/.config/mud-client
 tools/.codex/*.md              ~/.codex/*.md
@@ -379,6 +380,15 @@ apply one theme across the supported repo configs:
 scripts/generate-themes.py --write
 scripts/apply-theme.sh
 ```
+
+VisiData reads the selected palette on startup. Stow the `tools` package once
+to link `~/.visidatarc` and `~/.config/theme-pack`. The picker generates
+`themes/generated/<theme>/visidata.json` and copies the selected colors to
+`tools/.config/theme-pack/visidata/current.json`. Colors use the nearest
+readable xterm-256 palette entries. Reopen VisiData after switching themes.
+Put personal overrides after the loader in `tools/.visidatarc`. If an existing
+`~/.config/visidata/config.py` takes precedence, merge your preferences before
+switching config locations. The picker leaves both startup files alone.
 
 Tmux inactive tabs use the theme foreground on its background so labels remain
 readable in light themes. The selected tab uses the theme's blue accent.

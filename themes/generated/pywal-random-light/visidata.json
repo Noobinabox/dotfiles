@@ -1,0 +1,15 @@
+{
+  "color_default": "241 on 255",
+  "color_default_hdr": "bold 24 on 255",
+  "color_current_hdr": "bold 231 on 63",
+  "color_current_row": "235 on 246",
+  "color_current_col": "bold",
+  "color_current_cell": "bold 231 on 63",
+  "color_key_col": "61 on 255",
+  "color_selected_row": "bold 95 on 255",
+  "color_edit_cell": "bold 235 on 137",
+  "color_status": "235 on 246",
+  "color_column_sep": "61 on 255",
+  "color_error": "bold 160 on 255",
+  "color_warning": "bold 95 on 255"
+}

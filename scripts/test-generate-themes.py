@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression checks for shared theme generation and safe config updates."""
 import importlib.util
+import json
+import runpy
 import plistlib
 import os
 import shutil
@@ -10,6 +12,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -29,6 +32,57 @@ def contrast_ratio(foreground, background):
 
     light, dark = sorted((luminance(foreground), luminance(background)), reverse=True)
     return (light + 0.05) / (dark + 0.05)
+
+
+class VisiDataThemeTests(unittest.TestCase):
+    def test_generated_palette_uses_terminal_colors(self):
+        for theme in generator.load_themes():
+            with self.subTest(name=theme["name"]):
+                files = generator.generated_files(theme)
+                path = generator.GENERATED_DIR / theme["name"] / "visidata.json"
+                palette = json.loads(files[path])
+                for key in ("default", "default_hdr", "current_cell", "current_row",
+                            "edit_cell", "selected_row", "error", "warning"):
+                    value = palette["color_" + key]
+                    self.assertNotIn("#", value)
+                    self.assertTrue(any(word.isdigit() for word in value.split()))
+                    for word in value.split():
+                        if word.isdigit():
+                            self.assertIn(int(word), range(16, 256))
+                for style in palette.values():
+                    if " on " not in style:
+                        continue
+                    fg, _, bg = style.split()[-3:]
+                    foreground, background = (
+                        "#" + bytes(generator.XTERM_COLORS[int(code)]).hex() for code in (fg, bg)
+                    )
+                    self.assertGreaterEqual(contrast_ratio(foreground, background), 4.5)
+                backgrounds = {palette[key].split()[-1] for key in
+                               ("color_default", "color_current_row", "color_current_cell")}
+                self.assertEqual(len(backgrounds), 3)
+
+    def test_installer_preserves_unmanaged_rc_and_loader_reads_only_colors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rc = root / ".visidatarc"
+            rc.write_text("# local settings\n")
+            env = dict(os.environ, STOW_TARGET=directory, DOTFILES_BACKUP_DIR=str(root / "backup"))
+            subprocess.run(["scripts/install.sh", "tools"], cwd=generator.REPO_ROOT,
+                           env=env, capture_output=True, check=True)
+            self.assertTrue(rc.is_symlink())
+            self.assertEqual((root / "backup/.visidatarc").read_text(), "# local settings\n")
+            settings = SimpleNamespace()
+            with patch.dict(os.environ, HOME=directory):
+                runpy.run_path(str(rc), init_globals={"options": settings})
+            active = root / ".config/theme-pack/visidata/current.json"
+            self.assertEqual(vars(settings), json.loads(active.read_text()))
+
+    def test_missing_palette_leaves_preferences_untouched(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
+            settings = SimpleNamespace(custom="keep")
+            runpy.run_path(str(generator.REPO_ROOT / "tools/.visidatarc"),
+                           init_globals={"options": settings})
+            self.assertEqual(vars(settings), {"custom": "keep"})
 
 
 class CodexThemeTests(unittest.TestCase):
@@ -93,6 +147,11 @@ class CodexThemeTests(unittest.TestCase):
                 for name in ["github-light", "tokyo-night", "github-light"]:
                     theme = generator.find_theme(name, themes)
                     generator.apply_repo_theme(theme)
+                    active = root / "tools/.config/theme-pack/visidata/current.json"
+                    expected = generator.generated_files(theme)[generator.GENERATED_DIR / name / "visidata.json"]
+                    self.assertEqual(active.read_text(), expected)
+                    self.assertEqual(json.loads(expected)["color_default"],
+                                     "235 on 231" if name == "github-light" else "153 on 234")
                     generated = root / "tools/.codex/themes/dotfiles-current.tmTheme"
                     parsed = plistlib.loads(generated.read_bytes())
                     self.assertEqual(parsed["settings"][0]["settings"]["foreground"],

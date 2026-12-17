@@ -1,0 +1,15 @@
+{
+  "color_default": "250 on 16",
+  "color_default_hdr": "bold 248 on 16",
+  "color_current_hdr": "bold 16 on 102",
+  "color_current_row": "250 on 236",
+  "color_current_col": "bold",
+  "color_current_cell": "bold 16 on 102",
+  "color_key_col": "246 on 16",
+  "color_selected_row": "bold 245 on 16",
+  "color_edit_cell": "bold 16 on 101",
+  "color_status": "250 on 236",
+  "color_column_sep": "102 on 16",
+  "color_error": "bold 66 on 16",
+  "color_warning": "bold 101 on 16"
+}

@@ -21,10 +21,43 @@ case "${1:-}" in
 	;;
 esac
 
+install_visidata() {
+	mkdir -p "$bin_dir"
+	if "$bin_dir/vd" --version >/dev/null 2>&1; then
+		printf 'VisiData works at %s/vd. Put %s first on PATH.\n' "$bin_dir" "$bin_dir" >&2
+		return 0
+	fi
+	if [[ -e "$bin_dir/vd" || -L "$bin_dir/vd" ]]; then
+		printf 'Cannot replace existing %s/vd. Repair the launcher and retry.\n' "$bin_dir" >&2
+		return 1
+	fi
+	# Some distributions ship a broken vd launcher alongside a working visidata.
+	if visidata --version >/dev/null 2>&1; then
+		ln -s "$(type -P visidata)" "$bin_dir/vd"
+	elif command -v pipx >/dev/null 2>&1; then
+		PIPX_BIN_DIR="$bin_dir" pipx install visidata
+	else
+		printf 'Install VisiData or pipx, then retry.\n' >&2
+		return 1
+	fi
+	if ! "$bin_dir/vd" --version >/dev/null 2>&1; then
+		printf 'VisiData installation did not produce a working %s/vd.\n' "$bin_dir" >&2
+		return 1
+	fi
+	printf 'installed: visidata\n'
+}
+
 missing=()
 for tool in lazygit sesh; do
 	command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
+if ! vd --version >/dev/null 2>&1; then
+	if [[ "$check_only" == true ]]; then
+		missing+=(visidata)
+	else
+		install_visidata
+	fi
+fi
 [[ "${#missing[@]}" -gt 0 ]] || exit 0
 
 if [[ "$check_only" == true ]]; then

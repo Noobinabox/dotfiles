@@ -8,7 +8,7 @@ trap 'rm -rf "$test_root"' EXIT
 export DOTFILES_TUI_BIN_DIR="$test_root/bin"
 export DOTFILES_PLATFORM=linux
 export TUI_TEST_ROOT="$test_root"
-export PATH="$test_root/bin:/usr/bin:/bin"
+export PATH="$test_root/bin:$test_root/system:/usr/bin:/bin"
 mkdir -p "$test_root/fixtures" "$test_root/source"
 
 curl() {
@@ -28,6 +28,12 @@ curl() {
 }
 export -f curl
 
+# Simulate a broken distro launcher and a working long-form entry point.
+mkdir -p "$test_root/system"
+ln -s /usr/bin/false "$test_root/system/vd"
+ln -s /usr/bin/true "$test_root/system/visidata"
+ln -s /usr/bin/false "$test_root/system/pipx"
+
 # Check mode must fail for missing tools without creating the install directory.
 if bash "$installer" --check >"$test_root/check.log"; then
 	printf 'check mode accepted missing tools\n' >&2
@@ -36,6 +42,7 @@ fi
 [[ ! -e "$test_root/bin" && ! -e "$test_root/downloads" ]]
 rg -q 'missing: lazygit' "$test_root/check.log"
 rg -q 'missing: sesh' "$test_root/check.log"
+rg -q 'missing: visidata' "$test_root/check.log"
 
 case "$(uname -m)" in
 x86_64 | amd64) arch=x86_64 ;;
@@ -79,10 +86,41 @@ bash "$installer" >/dev/null
 [[ -L "$test_root/bin/lazygit" ]]
 bash "$installer" --check
 
+[[ "$test_root/bin/vd" -ef "$test_root/system/visidata" ]]
+# With neither entry point usable, install via pipx and verify its output.
+rm "$test_root/bin/vd" "$test_root/system/visidata" "$test_root/system/pipx"
+ln -s /usr/bin/false "$test_root/system/visidata"
+cat >"$test_root/system/pipx" <<'SH'
+#!/usr/bin/env bash
+set -eu
+[[ "$*" == "install visidata" ]] || exit 9
+printf '%s\n' "$*" >>"$TUI_TEST_ROOT/pipx-calls"
+[[ -z "${FAIL_PIPX:-}" ]] || exit 7
+if [[ -n "${SKIP_LAUNCHER:-}" ]]; then exit 0; fi
+ln -s /usr/bin/true "$PIPX_BIN_DIR/vd"
+SH
+chmod +x "$test_root/system/pipx"
+if FAIL_PIPX=1 bash "$installer" >/dev/null 2>&1; then
+	printf 'VisiData installation failure was ignored\n' >&2
+	exit 1
+fi
+if SKIP_LAUNCHER=1 bash "$installer" >/dev/null 2>&1; then
+	printf 'Missing VisiData launcher was ignored\n' >&2
+	exit 1
+fi
+bash "$installer" >/dev/null
+[[ -x "$test_root/bin/vd" ]]
+bash "$installer" --check
+
 # Existing tools must be preserved without further network access.
 downloads_before="$(wc -l <"$test_root/downloads")"
 bash "$installer"
 [[ "$(wc -l <"$test_root/downloads")" == "$downloads_before" ]]
+
+# A broken system command earlier on PATH must not cause a reinstall.
+PATH="$test_root/system:$PATH" bash "$installer" >"$test_root/path.log" 2>&1
+rg -q 'PATH' "$test_root/path.log"
+[[ "$(wc -l <"$test_root/pipx-calls")" == 3 ]]
 
 # Windows bootstrap should report missing native tools and continue.
 # The sourced setup function invokes these stubs and reads the variables.
@@ -98,6 +136,6 @@ windows_output="$(
 	check_only=false
 	install_tui_tools
 )"
-[[ "$windows_output" == $'missing: lazygit\nmissing: sesh' ]]
+[[ "$windows_output" == $'missing: lazygit\nmissing: sesh\nmissing: visidata' ]]
 
 printf 'TUI installer checks passed\n'

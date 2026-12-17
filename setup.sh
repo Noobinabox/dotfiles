@@ -478,12 +478,15 @@ install_dotnet_tools() {
 }
 
 install_tui_tools() {
-	log "Lazygit and Sesh"
+	log "Lazygit, Sesh and VisiData"
 	if [[ "$check_only" == true || "$platform" == windows ]]; then
 		local tool
 		for tool in lazygit sesh; do
 			have "$tool" || record_missing "$tool"
 		done
+		if ! have vd || ! vd --version >/dev/null 2>&1; then
+			record_missing "visidata"
+		fi
 		if [[ "$check_only" == false && "$platform" == windows ]]; then
 			info "install missing TUI tools with the native Windows package manager"
 		fi

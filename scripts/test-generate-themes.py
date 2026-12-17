@@ -77,6 +77,24 @@ class VisiDataThemeTests(unittest.TestCase):
             active = root / ".config/theme-pack/visidata/current.json"
             self.assertEqual(vars(settings), json.loads(active.read_text()))
 
+    def test_unusable_palette_does_not_interrupt_personal_settings(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
+            active = Path(directory) / ".config/theme-pack/visidata/current.json"
+            active.parent.mkdir(parents=True)
+            rc = (generator.REPO_ROOT / "tools/.visidatarc").read_text()
+            copy = Path(directory) / ".visidatarc"
+            copy.write_text(rc + "\noptions.custom = 'loaded'\n")
+            for text in ("", "[]", 'null', '{"unrelated":"ignore","color_error":123}'):
+                with self.subTest(text=text):
+                    active.write_text(text)
+                    settings = SimpleNamespace()
+                    runpy.run_path(str(copy), init_globals={"options": settings})
+                    self.assertEqual(vars(settings), {"custom": "loaded"})
+            active.write_bytes(b"\xff")
+            settings = SimpleNamespace()
+            runpy.run_path(str(copy), init_globals={"options": settings})
+            self.assertEqual(settings.custom, "loaded")
+
     def test_missing_palette_leaves_preferences_untouched(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
             settings = SimpleNamespace(custom="keep")

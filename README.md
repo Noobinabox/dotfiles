@@ -242,12 +242,19 @@ code-cells discards its saved cell outputs. See the
 [code-cells manual](https://elpa.gnu.org/packages/code-cells.html) and
 [Jupytext pairing guide](https://jupytext.readthedocs.io/en/latest/paired-notebooks.html).
 
-### Lazygit and Sesh
+### Lazygit, Sesh and VisiData
+
+VisiData is required by both setup and the TUI installer. Checks run
+`vd --version` to catch broken launchers. Installation preserves a working
+`vd`, links a working `visidata` command under the short name when available,
+or installs VisiData through pipx. If pipx is unavailable, install it or
+VisiData with your package manager. Native Windows setup reports missing tools.
+Open a spreadsheet with `vd results.csv`. See [Themes](#themes) for palette setup.
 
 Lazygit and Sesh are installed into `~/.local/bin` from pinned upstream releases
 with SHA256 verification on Linux, WSL, Fedora, and macOS. Termux builds the
 pinned versions with Go; Windows uses its native package manager. Existing
-executables on `PATH` are kept. To install only these two tools:
+executables on `PATH` are kept. To install the three TUI tools:
 
 ```sh
 bash scripts/install-tui-tools.sh
@@ -255,6 +262,7 @@ bash scripts/install-tui-tools.sh
 
 Use `--check` to report missing tools without downloading or installing.
 Set `DOTFILES_TUI_BIN_DIR` to override the default installation directory.
+Put that directory first on `PATH` so the check finds the installed commands.
 
 ## Git and Project Sessions
 

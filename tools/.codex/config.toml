@@ -121,6 +121,7 @@ terminal_title = ["activity", "thread-name", "project-name"]
 notifications = false
 show_tooltips = false
 fullscreen_transcript = false
+recap_2026_seen = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4

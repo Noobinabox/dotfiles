@@ -108,6 +108,7 @@ alias la='ls -al'
 alias rm='rm -vi'
 alias cp='cp -vi'
 alias mv='mv -vi'
+alias define='dict'
 
 # tmux
 alias tm='tmux new -s Obsidian -c ~/'

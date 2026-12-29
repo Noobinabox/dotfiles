@@ -418,6 +418,9 @@ readable xterm-256 palette entries. Reopen VisiData after switching themes.
 Put personal overrides after the loader in `tools/.visidatarc`. If an existing
 `~/.config/visidata/config.py` takes precedence, merge your preferences before
 switching config locations. The picker leaves both startup files alone.
+The managed `.visidatarc` enables VisiData's built-in `quitguard`, which confirms
+before quitting modified sheets. Unmodified sheets close normally. Reopen
+VisiData to apply this setting; force-quit (`Ctrl-q`) bypasses the guard.
 
 Tmux inactive tabs use the theme foreground on its background so labels remain
 readable in light themes. The selected tab uses the theme's blue accent.

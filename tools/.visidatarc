@@ -17,3 +17,6 @@ def _load_dotfiles_colors():
 
 _load_dotfiles_colors()
 del _load_dotfiles_colors
+
+# Confirm before quitting modified sheets.
+options.quitguard = True

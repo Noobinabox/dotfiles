@@ -75,7 +75,7 @@ class VisiDataThemeTests(unittest.TestCase):
             with patch.dict(os.environ, HOME=directory):
                 runpy.run_path(str(rc), init_globals={"options": settings})
             active = root / ".config/theme-pack/visidata/current.json"
-            self.assertEqual(vars(settings), json.loads(active.read_text()))
+            self.assertEqual(vars(settings), {**json.loads(active.read_text()), "quitguard": True})
 
     def test_unusable_palette_does_not_interrupt_personal_settings(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
@@ -89,7 +89,7 @@ class VisiDataThemeTests(unittest.TestCase):
                     active.write_text(text)
                     settings = SimpleNamespace()
                     runpy.run_path(str(copy), init_globals={"options": settings})
-                    self.assertEqual(vars(settings), {"custom": "loaded"})
+                    self.assertEqual(vars(settings), {"custom": "loaded", "quitguard": True})
             active.write_bytes(b"\xff")
             settings = SimpleNamespace()
             runpy.run_path(str(copy), init_globals={"options": settings})
@@ -100,7 +100,7 @@ class VisiDataThemeTests(unittest.TestCase):
             settings = SimpleNamespace(custom="keep")
             runpy.run_path(str(generator.REPO_ROOT / "tools/.visidatarc"),
                            init_globals={"options": settings})
-            self.assertEqual(vars(settings), {"custom": "keep"})
+            self.assertEqual(vars(settings), {"custom": "keep", "quitguard": True})
 
 
 class CodexThemeTests(unittest.TestCase):

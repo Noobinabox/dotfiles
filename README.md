@@ -285,6 +285,27 @@ Use `sesh connect /path/to/project` to open a project directly.
 After applying these dotfiles, restart your shell for `lg` and reload tmux with
 `tmux source-file ~/.config/tmux/tmux.conf` for the tmux bindings.
 
+## Copy and Paste Between Tmux Panes
+
+Copy with `Ctrl-a [` followed by `v`, select the text, and press `y`.
+Switch panes and press `Ctrl-v` to paste the tmux buffer. `Ctrl-a ]` also
+pastes that buffer. Both preserve LF newlines and use bracketed paste when
+supported by the receiving application, avoiding literal `^M` characters.
+`Ctrl-v` retains block-selection behavior in Vim, Neovim, and their diff/view
+variants; use `Ctrl-a ]` to paste into those editors.
+
+On Windows Alacritty connecting to WSL, `Ctrl-v` reaches tmux with the default
+Alacritty keyboard settings. `Ctrl-Shift-v` remains Alacritty's system clipboard
+paste, including text copied outside tmux. The new tmux shortcut uses the tmux
+buffer rather than the Windows clipboard. Outside tmux, `Ctrl-v` is unchanged.
+Reload with `tmux source-file ~/.config/tmux/tmux.conf`; no terminal restart
+is needed. An Alacritty override that consumes `Ctrl-v` must be removed before
+tmux can receive it. This reserves `Ctrl-v` for paste in other tmux applications
+instead of their own `Ctrl-v` actions.
+
+Run `python3 scripts/test-tmux-paste.py` to exercise paste keys in isolated tmux
+sessions, checking exact newline bytes, bracketed paste, and editor passthrough.
+
 ## Fresh Workspaces and Shell Startup
 
 Tmux and Neovim start fresh; automatic session saving and restoration are disabled.
